@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="32x32"
+      href="./images/favicon-32x32.png"
+    />
+
+    <title>Frontend Mentor | Advice generator app</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@800&display=swap"
+      rel="stylesheet"
+    />
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              "blue-200": "hsl(193, 38%, 86%)",
+              "green-300": "hsl(150, 100%, 66%)",
+              "blue-600": "hsl(217, 19%, 38%)",
+              "blue-900": "hsl(217, 19%, 24%)",
+              "blue-950": "hsl(218, 23%, 16%)",
+            },
+            fontFamily: {
+              manrope: ["Manrope", "sans-serif"],
+            },
+          },
+        },
+      };
+    </script>
+
+    <style>
+      .attribution {
+        font-size: 11px;
+        text-align: center;
+        color: hsl(193, 38%, 86%);
+        margin-top: 2rem;
+      }
+
+      .attribution a {
+        color: hsl(150, 100%, 66%);
+      }
+
+      .dice-btn {
+        transition: all 0.3s ease;
+      }
+
+      .dice-btn:hover {
+        box-shadow: 0 0 30px hsl(150, 100%, 66%);
+        transform: rotate(90deg);
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(-10px);
+        }
+
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .fade-in {
+        animation: fadeIn 0.5s ease-in;
+      }
+    </style>
+  </head>
+
+  <body
+    class="bg-blue-950 min-h-screen flex flex-col items-center justify-center font-manrope px-4"
+  >
+    <div
+      class="bg-blue-900 rounded-2xl p-8 md:p-12 max-w-md md:max-w-xl w-full shadow-2xl relative"
+    >
+      <p
+        id="advice-number"
+        class="text-green-300 text-xs md:text-sm tracking-[4px] text-center mb-6 fade-in"
+      >
+        ADVICE #117
+      </p>
+
+      <p
+        id="advice-text"
+        class="text-blue-200 text-2xl md:text-[28px] text-center leading-relaxed mb-8 fade-in"
+      >
+        "It is easy to sit up and take notice, what's difficult is getting up
+        and taking action."
+      </p>
+
+      <div class="flex justify-center mb-8">
+        <picture>
+          <source
+            media="(min-width: 768px)"
+            srcset="./images/pattern-divider-desktop.svg"
+          />
+          <img
+            src="./images/pattern-divider-mobile.svg"
+            alt="divider"
+            class="w-full"
+          />
+        </picture>
+      </div>
+
+      <div class="flex justify-center">
+        <button
+          id="dice-btn"
+          class="dice-btn bg-green-300 w-16 h-16 rounded-full flex items-center justify-center cursor-pointer absolute -bottom-8 hover:bg-green-300 focus:outline-none focus:ring-4 focus:ring-green-300 focus:ring-opacity-50"
+          aria-label="Get new advice"
+        >
+          <img src="./images/icon-dice.svg" alt="dice icon" class="w-6 h-6" />
+        </button>
+      </div>
+    </div>
+
+    <script>
+      const API_URL = 'https://api.adviceslip.com/advice';
+
+      const adviceNumber = document.getElementById('advice-number');
+      const adviceText = document.getElementById('advice-text');
+      const diceBtn = document.getElementById('dice-btn');
+
+      async function getAdvice() {
+        try {
+          const response = await fetch(`${API_URL}?t=${Date.now()}`);
+          if (!response.ok) {
+            throw new Error('Failed to fetch');
+          }
+          const data = await response.json();
+          const { id, advice} = data.slip;
+
+          adviceNumber.classList.remove('fade-in');
+          adviceText.classList.remove('fade-in');
+
+          void adviceNumber.offsetWidth;
+          void adviceText.offsetWidth;
+
+          adviceNumber.textContent = `ADVICE #${id}`;
+          adviceText.textContent = `"${advice}"`;
+
+          adviceNumber.classList.add('fade-in');
+          adviceText.classList.add('fade-in');
+
+        } catch(error) {
+          console.error(error)
+        }
+      }
+      diceBtn.addEventListener('click', getAdvice);
+      window.addEventListener('click', getAdvice);
+    </script>
+  </body>
+</html>
